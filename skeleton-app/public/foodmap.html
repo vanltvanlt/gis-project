@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="skeleton">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>🍜 Foodmap - Tìm quán ăn</title>
+    <!-- <link href="https://cdn.jsdelivr.net/npm/@skeletonlabs/skeleton@latest/css/skeleton.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@skeletonlabs/skeleton@latest/js/skeleton.js" defer></script> -->
+  </head>
+  <body class="bg-background text-foreground">
+
+    <div class="container max-w-3xl mx-auto p-6">
+
+      <!-- Header -->
+      <header class="mb-10 text-center">
+        <h1 class="text-5xl font-extrabold text-primary tracking-tight mb-2">🍜 Foodmap</h1>
+        <p class="text-lg text-muted">Khám phá & chia sẻ các quán ăn tuyệt vời quanh bạn</p>
+      </header>
+
+      <!-- Search -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-8">
+        <input
+          type="text"
+          id="searchBox"
+          placeholder="🔍 Nhập tên hoặc địa chỉ quán ăn..."
+          class="input input-solid w-full"
+        />
+        <button class="btn btn-primary w-full sm:w-auto" onclick="searchPlaces()">Tìm kiếm</button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-3 justify-center mb-10">
+        <button class="btn btn-secondary" onclick="addPlace()">➕ Thêm quán ăn</button>
+        <button class="btn btn-outline btn-error" onclick="reportPlace()">🚫 Báo cáo</button>
+      </div>
+
+      <!-- List -->
+      <section id="restaurantList" class="grid gap-5">
+        <div class="card bg-surface shadow-xl transition hover:shadow-2xl">
+          <div class="card-body">
+            <h3 class="text-xl font-semibold">Phở Lý Quốc Sư</h3>
+            <p class="text-sm text-muted">123 Lê Lợi, Quận 1, TP.HCM</p>
+          </div>
+        </div>
+        <div class="card bg-surface shadow-xl transition hover:shadow-2xl">
+          <div class="card-body">
+            <h3 class="text-xl font-semibold">Bún Chả Hà Nội</h3>
+            <p class="text-sm text-muted">456 Nguyễn Văn Cừ, Quận 5, TP.HCM</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="text-center text-sm text-muted mt-16">
+        © 2025 Foodmap. All rights reserved.
+      </footer>
+
+    </div>
+
+    <!-- JS -->
+    <script>
+      function searchPlaces() {
+        const query = document.getElementById('searchBox').value.trim();
+        alert('Tìm kiếm: ' + query);
+        // TODO: thêm tìm kiếm thật
+      }
+
+      function addPlace() {
+        alert('Tính năng Thêm quán ăn sắp có!');
+        // TODO: mở modal hoặc redirect
+      }
+
+      function reportPlace() {
+        alert('Tính năng Báo cáo sẽ được cập nhật.');
+        // TODO: xử lý báo cáo
+      }
+    </script>
+
+  </body>
+</html>
