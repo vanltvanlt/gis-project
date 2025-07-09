@@ -1,0 +1,38 @@
+import json
+import psycopg2
+
+# Kết nối tới PostgreSQL
+conn = psycopg2.connect(
+    host="localhost",
+    port=5432,
+    database="postgres",
+    user="postgres",
+    password="Abc@123"
+)
+cur = conn.cursor()
+
+# Đọc file JSON
+with open('d:/gis/quanan-gis-project/data/restaurants.json', 'r', encoding='utf-8') as f:
+    data = json.load(f)
+
+for item in data:
+    cur.execute("""
+        INSERT INTO restaurants (name, longitude, latitude, price_max, price_min, create_date, modify_date, service_type, address, open_hour, closed_hour, main_poster)
+        VALUES (%s, %s, %s, %s, %s, NOW(), NOW(), %s, %s, %s, %s, %s)
+    """, (
+        item.get('name'),
+        item.get('longitude', 0),
+        item.get('latitude', 0),
+        item.get('price_max', 0),
+        item.get('price_min', 0),
+        1,  # service_type, bạn có thể map theo ý muốn
+        item.get('address', ''),
+        item.get('opening_hours', ''),
+        '',  # closed_hour
+        '',  # main_poster
+    ))
+
+conn.commit()
+cur.close()
+conn.close()
+print("Import done!")
