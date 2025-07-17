@@ -3,7 +3,7 @@ import psycopg2
 
 # Kết nối tới PostgreSQL
 conn = psycopg2.connect(
-    host="localhost",
+    host= "localhost",
     port=5432,
     database="postgres",
     user="postgres",
@@ -16,6 +16,10 @@ with open('d:/gis/quanan-gis-project/data/restaurants.json', 'r', encoding='utf-
     data = json.load(f)
 
 for item in data:
+    open_hour = item.get('opening_hours', '')
+    if open_hour and len(open_hour) > 20:
+        open_hour = open_hour[:20]  # cắt chuỗi dài
+
     cur.execute("""
         INSERT INTO restaurants (name, longitude, latitude, price_max, price_min, create_date, modify_date, service_type, address, open_hour, closed_hour, main_poster)
         VALUES (%s, %s, %s, %s, %s, NOW(), NOW(), %s, %s, %s, %s, %s)
@@ -25,12 +29,13 @@ for item in data:
         item.get('latitude', 0),
         item.get('price_max', 0),
         item.get('price_min', 0),
-        1,  # service_type, bạn có thể map theo ý muốn
+        1,  # service_type
         item.get('address', ''),
-        item.get('opening_hours', ''),
+        open_hour,  # đã cắt
         '',  # closed_hour
         '',  # main_poster
     ))
+
 
 conn.commit()
 cur.close()

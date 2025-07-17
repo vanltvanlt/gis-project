@@ -11,27 +11,24 @@ export class RestaurantsService {
   ) {}
 
   async findAll(): Promise<Restaurant[]> {
-    return this.restaurantRepo.find({ relations: ['group', 'images'] });
+    return this.restaurantRepo.find({ relations: ['group'] });
+  }
+
+  async searchRestaurants(keyword: string): Promise<Restaurant[]> {
+    return this.restaurantRepo
+      .createQueryBuilder('restaurant')
+      .leftJoinAndSelect('restaurant.group', 'foodGroup') // join FoodGroup
+      .where('restaurant.name ILIKE :keyword', { keyword: `%${keyword}%` })
+      .orWhere('foodGroup.groupName ILIKE :keyword', { keyword: `%${keyword}%` })
+      .getMany();
   }
 
   async findOne(id: number): Promise<Restaurant | null> {
     return this.restaurantRepo.findOne({
       where: { id },
-      relations: ['group', 'images'],
+      // relations: ['group'],
     });
   }
 
-  async create(data: Partial<Restaurant>): Promise<Restaurant> {
-    const restaurant = this.restaurantRepo.create(data);
-    return this.restaurantRepo.save(restaurant);
-  }
-
-  async update(id: number, data: Partial<Restaurant>): Promise<Restaurant | null> {
-    await this.restaurantRepo.update(id, data);
-    return this.findOne(id);
-  }
-
-  async remove(id: number): Promise<void> {
-    await this.restaurantRepo.delete(id);
-  }
+  
 }
