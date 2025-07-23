@@ -1,52 +1,69 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { FoodGroup } from './food-group.entity';
 
 @Entity('restaurants')
 export class Restaurant {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column()
-  name!: string;
+  // Tên nhà hàng - có thể để trống nếu chưa có
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  name?: string;
 
-  @Column('float')
-  longitude!: number;
+  // Kinh độ
+  @Column({ type: 'float', nullable: true })
+  longitude?: number;
 
-  @Column('float')
-  latitude!: number;
+  // Vĩ độ
+  @Column({ type: 'float', nullable: true })
+  latitude?: number;
 
-  // Khi đã có entity FoodGroup thì mở lại các dòng dưới
-  // @ManyToOne(() => FoodGroup, (group) => group.restaurants)
-  // @JoinColumn({ name: 'id_group' })
-  // group!: FoodGroup;
+  // Giá tối đa
+  @Column({ name: 'price_max', type: 'float', nullable: true })
+  priceMax?: number;
 
-  @Column({ name: 'price_max', type: 'float' })
-  priceMax!: number;
+  // Giá tối thiểu
+  @Column({ name: 'price_min', type: 'float', nullable: true })
+  priceMin?: number;
 
-  @Column({ name: 'price_min', type: 'float' })
-  priceMin!: number;
-
-  @Column({ name: 'create_date', type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  // Ngày tạo - default CURRENT_TIMESTAMP
+  @Column({
+    name: 'create_date',
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
   createDate!: Date;
 
+  // Ngày cập nhật
   @Column({ name: 'modify_date', type: 'timestamp', nullable: true })
-  modifyDate!: Date;
+  modifyDate?: Date;
 
-  @Column({ name: 'service_type', type: 'int' })
+  // Loại dịch vụ - mặc định 0
+  @Column({ name: 'service_type', type: 'int', default: 0 })
   serviceType!: number;
 
-  @Column()
-  address!: string;
+  // Địa chỉ - có thể để trống
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  address?: string;
 
-  @Column({ name: 'open_hour' })
-  openHour!: string;
+  // Giờ mở cửa - có thể để trống
+  @Column({ name: 'open_hour', type: 'varchar', length: 20, nullable: true })
+  openHour?: string;
 
-  @Column({ name: 'closed_hour' })
-  closedHour!: string;
+  // Giờ đóng cửa - có thể để trống
+  @Column({ name: 'closed_hour', type: 'varchar', length: 20, nullable: true })
+  closedHour?: string;
 
-  @Column({ name: 'main_poster' })
-  mainPoster!: string;
+  // Ảnh chính - có thể để trống
+  @Column({ name: 'main_poster', type: 'varchar', length: 255, nullable: true })
+  mainPoster?: string;
 
-  // Khi đã có entity Image thì mở lại các dòng dưới
+  @ManyToOne(() => FoodGroup, (group) => group.restaurants)
+  @JoinColumn({ name: 'id_group' })
+  group!: FoodGroup;
+
+
+  // Khi đã có entity Image thì mở lại
   // @OneToMany(() => Image, (image) => image.restaurant)
   // images!: Image[];
 }
