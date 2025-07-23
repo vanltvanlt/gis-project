@@ -2,11 +2,15 @@ import Image from "next/image";
 
 
 import MapRoute from "./components/MapRoute";
+import Header from './components/Header';
 
 export default function HomePage() {
   return (
     <main>
-      <h1 style={{ textAlign: "center" }}>Tuyến số 66</h1>
+      <Header />
+			<main className="p-4">
+				{/* Nội dung chính */}
+			</main>
       <MapRoute />
     </main>
   );
