@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cerberus">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""/>
+   <!-- Make sure you put this AFTER Leaflet's CSS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>  
+
+  <title>Trang HTML tĩnh</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 2rem;
+      background: #f9f9f9;
+    }
+    h1 {
+      color: #0070f3;
+    }
+    p {
+      font-size: 1.1rem;
+    }
+    #map {
+      height: 500px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <h1>Chào mừng đến với HTML tĩnh!</h1>
+  <p>Đây là một trang HTML được phục vụ từ thư mục <code>public/</code> trong Next.js.</p>
+  <p>Bạn có thể truy cập trang này tại <strong>/example.html</strong>.</p>
+  <div id="map"></div>
+  <script>
+    // Tạo bản đồ mặc định ở đâu đó (VD Hà Nội)
+    var map = L.map('map').setView([21.0285, 105.8542], 13);
+
+    // Thêm lớp nền
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Lấy vị trí hiện tại của người dùng
+    navigator.geolocation.getCurrentPosition(
+      function (position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+
+        // Di chuyển bản đồ đến vị trí người dùng
+        map.setView([lat, lon], 16);
+
+        // Thêm marker vào vị trí đó
+        L.marker([lat, lon])
+          .addTo(map)
+          .bindPopup('Vị trí của bạn')
+          .openPopup();
+      },
+      function (err) {
+        alert("Không lấy được vị trí: " + err.message);
+      }
+    );
+  </script>
+</body>
+</html>
