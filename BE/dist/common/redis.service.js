@@ -20,7 +20,8 @@ let RedisService = class RedisService {
         });
     }
     async set(key, value, ttl = 3600) {
-        await this.client.set(key, value, 'EX', ttl);
+        const result = await this.client.set(key, value, 'EX', ttl);
+        return result;
     }
     async get(key) {
         return this.client.get(key);

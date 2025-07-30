@@ -24,6 +24,9 @@ let AuthenController = class AuthenController {
     async register(body) {
         try {
             const result = await this.authService.register(body.user_name, body.user_password);
+            if (result.result !== 0) {
+                return response_dto_1.ResponseDto.error(result.message, result.result);
+            }
             return response_dto_1.ResponseDto.success(null, result.message);
         }
         catch (err) {
@@ -35,7 +38,8 @@ let AuthenController = class AuthenController {
     }
     async login(body) {
         try {
-            const token = await this.authService.login(body.user_name, body.user_password);
+            console.log('Login request:', body);
+            const token = await this.authService.login(body.user_name, body.user_password, body.browser_id);
             return response_dto_1.ResponseDto.success(token, 'Login successful');
         }
         catch (err) {
@@ -84,19 +88,7 @@ __decorate([
             properties: {
                 user_name: { type: 'string', example: 'admin' },
                 user_password: { type: 'string', example: '123456' },
-            },
-        },
-    }),
-    (0, swagger_1.ApiResponse)({
-        status: 200,
-        description: 'Trả về JWT access_token',
-        schema: {
-            example: {
-                result: 0,
-                message: 'Login successful',
-                data: {
-                    access_token: 'JWT_TOKEN_HERE',
-                },
+                browser_id: { type: 'string', example: 'browser-123' },
             },
         },
     }),

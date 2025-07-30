@@ -44,6 +44,9 @@ export class AuthenController {
         body.user_name,
         body.user_password,
       );
+      if (result.result !== 0) {
+        return ResponseDto.error(result.message, result.result);
+      }
       return ResponseDto.success(null, result.message);
     } catch (err) {
       if (err instanceof Error) {
@@ -62,29 +65,19 @@ export class AuthenController {
       properties: {
         user_name: { type: 'string', example: 'admin' },
         user_password: { type: 'string', example: '123456' },
-      },
-    },
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Trả về JWT access_token',
-    schema: {
-      example: {
-        result: 0,
-        message: 'Login successful',
-        data: {
-          access_token: 'JWT_TOKEN_HERE',
-        },
+        browser_id: { type: 'string', example: 'browser-123' },
       },
     },
   })
   async login(
-    @Body() body: { user_name: string; user_password: string },
+    @Body() body: { user_name: string; user_password: string, browser_id: string },
   ) {
     try {
+        console.log('Login request:', body);
       const token = await this.authService.login(
         body.user_name,
         body.user_password,
+        body.browser_id,
       );
       return ResponseDto.success(token, 'Login successful');
     } catch (err) {

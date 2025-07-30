@@ -17,20 +17,41 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const restaurants_entity_1 = require("../entities/restaurants.entity");
+const food_group_entity_1 = require("../entities/food-group.entity");
 let RestaurantsService = class RestaurantsService {
-    constructor(restaurantRepo) {
+    constructor(restaurantRepo, foodGroupRepo) {
         this.restaurantRepo = restaurantRepo;
+        this.foodGroupRepo = foodGroupRepo;
     }
     async findAll() {
         return this.restaurantRepo.find({ relations: ['group'] });
     }
-    async searchRestaurants(keyword) {
-        return this.restaurantRepo
+    async getAllFoodGroups() {
+        try {
+            const data = await this.foodGroupRepo.find();
+            return {
+                result: 0,
+                message: 'Food groups fetched successfully',
+                data: data,
+            };
+        }
+        catch (error) {
+            console.error('Error fetching food groups:', error);
+            throw new Error('Could not fetch food groups');
+        }
+    }
+    async searchRestaurants(keyword, groupId) {
+        const query = this.restaurantRepo
             .createQueryBuilder('restaurant')
-            .leftJoinAndSelect('restaurant.group', 'foodGroup') // join FoodGroup
-            .where('restaurant.name ILIKE :keyword', { keyword: `%${keyword}%` })
-            .orWhere('foodGroup.groupName ILIKE :keyword', { keyword: `%${keyword}%` })
-            .getMany();
+            .leftJoinAndSelect('restaurant.group', 'foodGroup')
+            .where(new typeorm_2.Brackets(qb => {
+            qb.where('restaurant.name ILIKE :keyword', { keyword: `%${keyword}%` })
+                .orWhere('foodGroup.groupName ILIKE :keyword', { keyword: `%${keyword}%` });
+        }));
+        if (groupId) {
+            query.andWhere('foodGroup.id = :groupId', { groupId });
+        }
+        return await query.getMany();
     }
     async findOne(id) {
         return this.restaurantRepo.findOne({
@@ -42,6 +63,8 @@ let RestaurantsService = class RestaurantsService {
 RestaurantsService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(restaurants_entity_1.Restaurant)),
-    __metadata("design:paramtypes", [typeorm_2.Repository])
+    __param(1, (0, typeorm_1.InjectRepository)(food_group_entity_1.FoodGroup)),
+    __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository])
 ], RestaurantsService);
 exports.RestaurantsService = RestaurantsService;
