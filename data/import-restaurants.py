@@ -7,12 +7,12 @@ conn = psycopg2.connect(
     port=5432,
     database="postgres",
     user="postgres",
-    password="Abc@123"
+    password="Admin@123"
 )
 cur = conn.cursor()
 
 # Đọc file JSON
-with open('d:/gis/quanan-gis-project/data/restaurants.json', 'r', encoding='utf-8') as f:
+with open('/home/chidai/code/quanan-gis-project/data/restaurants.json', 'r', encoding='utf-8') as f:
     data = json.load(f)
 
 for item in data:

@@ -1,30 +1,72 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet-routing-machine";
 
-export default function MapRoute() {
+export default function MapRoute({ destination }) {
   const mapRef = useRef(null);
+  const routingRef = useRef(null);
+  const [currentLocation, setCurrentLocation] = useState(null);
 
+  // Lấy vị trí người dùng và khởi tạo map
   useEffect(() => {
-    // Ngăn lặp map khi component render lại
-    if (mapRef.current) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setCurrentLocation({ lat: latitude, lng: longitude });
 
-    const map = L.map("map").setView([21.0285, 105.8542], 6); // Hà Nội
-    mapRef.current = map;
+        if (!mapRef.current) {
+          const map = L.map("map", {
+            center: [latitude, longitude],
+            zoom: 15,
+            zoomControl: false, // Ẩn mặc định để dời vị trí
+          });
+          mapRef.current = map;
 
-    // Thêm tile OSM
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors",
-    }).addTo(map);
+          // Thêm tile layer
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
+          }).addTo(map);
 
-    // Vẽ tuyến đường từ Hà Nội đến TP. HCM
-    L.Routing.control({
+          // Thêm zoom control ở góc dưới trái
+          L.control.zoom({ position: "bottomleft" }).addTo(map);
+
+          // Marker vị trí người dùng
+          L.marker([latitude, longitude])
+            .addTo(map)
+            .bindPopup("Bạn đang ở đây")
+            .openPopup();
+        }
+      },
+      (err) => {
+        console.error("Lỗi định vị:", err);
+      }
+    );
+  }, []);
+
+  // Vẽ route đến quán ăn
+  useEffect(() => {
+    if (!mapRef.current || !currentLocation || !destination) return;
+    const { latitude, longitude } = destination;
+
+    if (!latitude || !longitude) return;
+
+    // Xóa tuyến cũ
+    if (routingRef.current) {
+      mapRef.current.removeControl(routingRef.current);
+      routingRef.current = null;
+    }
+
+    // Pan tới quán ăn
+    mapRef.current.panTo([latitude, longitude]);
+
+    // Tạo tuyến đường
+    const routingControl = L.Routing.control({
       waypoints: [
-        L.latLng(10.8565170, 106.7827426),        // Hà Nội
-        L.latLng(10.8617630, 106.7794546),    // TP. HCM
+        L.latLng(currentLocation.lat, currentLocation.lng),
+        L.latLng(latitude, longitude),
       ],
       lineOptions: {
         styles: [{ color: "blue", weight: 4 }],
@@ -33,15 +75,19 @@ export default function MapRoute() {
         serviceUrl: "https://router.project-osrm.org/route/v1",
       }),
       show: false,
-      createMarker: (i, wp, n) => {
-        return L.marker(wp.latLng, {
-          draggable: false,
-        }).bindPopup(i === 0 ? "Hà Nội" : "TP.HCM");
+      createMarker: (i, wp) => {
+        return L.marker(wp.latLng, { draggable: false }).bindPopup(
+          i === 0 ? "Vị trí của bạn" : "Quán ăn"
+        );
       },
-    }).addTo(map);
-  }, []);
+    }).addTo(mapRef.current);
+
+    routingRef.current = routingControl;
+  }, [currentLocation, destination]);
 
   return (
-    <div id="map" style={{ height: "500px", width: "100%" }}></div>
+    <div className="w-full h-full">
+      <div id="map" className="w-full h-full" />
+    </div>
   );
 }

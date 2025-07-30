@@ -7,6 +7,8 @@
     "type": "Quán ăn nhỏ",
     "address": "226/25 Đ. Số 8 Đang mở cửa ⋅ Đóng cửa lúc 22:00",
     "opening_hours": "Quán ăn nhỏ · 226/25 Đ. Số 8",
+    "longitude": 106.7827426,
+    "latitude": 10.8565170,
     "services": [
       "Ăn tại chỗ",
       "Đồ ăn mang đi",
@@ -21,6 +23,8 @@
     "type": "Nhà hàng",
     "address": "",
     "opening_hours": "Nhà hàng ·  · VQCW+525, Đ. Võ Trường Toản",
+    "longitude": 10.8617630,
+    "latitude": 106.7794546,
     "services": [
       "Ăn tại chỗ",
       "Đồ ăn mang đi"

@@ -29,3 +29,39 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Ghi đè giao diện mặc định */
+.leaflet-routing-container {
+  font-family: 'Inter', sans-serif;
+  background-color: white;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  color: #333;
+  font-size: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+/* Tiêu đề */
+.leaflet-routing-container h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+/* Bảng chỉ đường */
+.leaflet-routing-container table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.leaflet-routing-container td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #eee;
+}
+
+/* Tăng highlight hover (nếu có) */
+.leaflet-routing-container tr:hover {
+  background-color: #f1f5f9;
+}
