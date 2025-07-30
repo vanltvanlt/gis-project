@@ -26,17 +26,20 @@ let RestaurantsController = class RestaurantsController {
     search(keyword) {
         return this.restaurantsService.searchRestaurants(keyword);
     }
-    findOne(id) {
-        return this.restaurantsService.findOne(Number(id));
-    }
-    create(data) {
-        return this.restaurantsService.create(data);
-    }
-    update(id, data) {
-        return this.restaurantsService.update(Number(id), data);
-    }
-    remove(id) {
-        return this.restaurantsService.remove(Number(id));
+    async findOne(id) {
+        const restaurant = await this.restaurantsService.findOne(Number(id));
+        if (!restaurant) {
+            return {
+                result: 1,
+                message: `Restaurant with id ${id} not found`,
+                data: null,
+            };
+        }
+        return {
+            result: 0,
+            message: 'Get restaurant detail successfully',
+            data: restaurant,
+        };
     }
 };
 __decorate([
@@ -65,34 +68,6 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], RestaurantsController.prototype, "findOne", null);
-__decorate([
-    (0, common_1.Post)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Create a restaurant' }),
-    (0, swagger_1.ApiResponse)({ status: 201, description: 'Restaurant created.' }),
-    __param(0, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", Promise)
-], RestaurantsController.prototype, "create", null);
-__decorate([
-    (0, common_1.Put)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Update a restaurant' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Restaurant updated.' }),
-    __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, Object]),
-    __metadata("design:returntype", Promise)
-], RestaurantsController.prototype, "update", null);
-__decorate([
-    (0, common_1.Delete)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Delete a restaurant' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Restaurant deleted.' }),
-    __param(0, (0, common_1.Param)('id')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", Promise)
-], RestaurantsController.prototype, "remove", null);
 RestaurantsController = __decorate([
     (0, swagger_1.ApiTags)('Restaurants'),
     (0, common_1.Controller)('restaurants'),

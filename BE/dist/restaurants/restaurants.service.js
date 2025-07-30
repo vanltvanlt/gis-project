@@ -35,19 +35,8 @@ let RestaurantsService = class RestaurantsService {
     async findOne(id) {
         return this.restaurantRepo.findOne({
             where: { id },
-            relations: ['group'],
+            // relations: ['group'],
         });
-    }
-    async create(data) {
-        const restaurant = this.restaurantRepo.create(data);
-        return this.restaurantRepo.save(restaurant);
-    }
-    async update(id, data) {
-        await this.restaurantRepo.update(id, data);
-        return this.findOne(id);
-    }
-    async remove(id) {
-        await this.restaurantRepo.delete(id);
     }
 };
 RestaurantsService = __decorate([
