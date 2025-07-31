@@ -52,6 +52,21 @@ let RestaurantsController = class RestaurantsController {
             data: restaurant,
         };
     }
+    async getGalleryByRestaurantId(id) {
+        const images = await this.restaurantsService.getGalleryByRestaurantId(Number(id));
+        if (!images || images.length === 0) {
+            return {
+                result: 1,
+                message: `No images found for restaurant with id ${id}`,
+                data: [],
+            };
+        }
+        return {
+            result: 0,
+            message: 'Get restaurant gallery successfully',
+            data: images,
+        };
+    }
 };
 __decorate([
     (0, common_1.Get)(),
@@ -88,6 +103,15 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], RestaurantsController.prototype, "findOne", null);
+__decorate([
+    (0, common_1.Get)('/gallery/:id'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get restaurant gallery by restaurant id' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Gallery images of the restaurant.' }),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", Promise)
+], RestaurantsController.prototype, "getGalleryByRestaurantId", null);
 RestaurantsController = __decorate([
     (0, swagger_1.ApiTags)('Restaurants'),
     (0, common_1.Controller)('restaurants'),

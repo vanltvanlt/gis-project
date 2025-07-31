@@ -3,6 +3,7 @@ import { RestaurantsService } from './restaurants.service';
 import { Restaurant } from '../entities/restaurants.entity';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ResponseDto } from '../dto/response.dto';
+import { Images } from '../entities/image.entity';
 
 @ApiTags('Restaurants')
 @Controller('restaurants')
@@ -60,6 +61,28 @@ export class RestaurantsController {
         message: 'Get restaurant detail successfully',
         data: restaurant,
       };
+  }
+
+
+  @Get('/gallery/:id')
+  @ApiOperation({ summary: 'Get restaurant gallery by restaurant id' }) 
+  @ApiResponse({ status: 200, description: 'Gallery images of the restaurant.' })
+  async getGalleryByRestaurantId(@Param('id') id: number): Promise<{ result: number; message: string; data: Images[] }> {
+    const images = await this.restaurantsService.getGalleryByRestaurantId(Number(id));
+
+    if (!images || images.length === 0) {
+      return {
+        result: 1,
+        message: `No images found for restaurant with id ${id}`,
+        data: [],
+      };
+    }
+
+    return {
+      result: 0,
+      message: 'Get restaurant gallery successfully',
+      data: images,
+    };
   }
 
   

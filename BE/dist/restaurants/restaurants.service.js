@@ -18,10 +18,13 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const restaurants_entity_1 = require("../entities/restaurants.entity");
 const food_group_entity_1 = require("../entities/food-group.entity");
+const image_entity_1 = require("../entities/image.entity");
+const { take } = require("rxjs");
 let RestaurantsService = class RestaurantsService {
-    constructor(restaurantRepo, foodGroupRepo) {
+    constructor(restaurantRepo, foodGroupRepo, galleryRepo) {
         this.restaurantRepo = restaurantRepo;
         this.foodGroupRepo = foodGroupRepo;
+        this.galleryRepo = galleryRepo;
     }
     async findAll() {
         return this.restaurantRepo.find({ relations: ['group'] });
@@ -46,8 +49,10 @@ let RestaurantsService = class RestaurantsService {
             .leftJoinAndSelect('restaurant.group', 'foodGroup')
             .where(new typeorm_2.Brackets(qb => {
             qb.where('restaurant.name ILIKE :keyword', { keyword: `%${keyword}%` })
-                .orWhere('foodGroup.groupName ILIKE :keyword', { keyword: `%${keyword}%` });
-        }));
+                //.orWhere('foodGroup.groupName ILIKE :keyword', { keyword: `%${keyword}%` });
+        }))
+            .andWhere('restaurant.latitude IS NOT NULL')
+            .andWhere('restaurant.longitude IS NOT NULL');
         if (groupId) {
             query.andWhere('foodGroup.id = :groupId', { groupId });
         }
@@ -59,12 +64,21 @@ let RestaurantsService = class RestaurantsService {
             // relations: ['group'],
         });
     }
+    async getGalleryByRestaurantId(restaurantId) {
+        return this.galleryRepo.find({
+            where: { restaurants_id: restaurantId },
+            order: { image_id: 'ASC' }, // Sắp xếp theo image_id tăng dần
+            take: 10, // Giới hạn số lượng hình ảnh trả về
+        });
+    }
 };
 RestaurantsService = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, typeorm_1.InjectRepository)(restaurants_entity_1.Restaurant)),
     __param(1, (0, typeorm_1.InjectRepository)(food_group_entity_1.FoodGroup)),
+    __param(2, (0, typeorm_1.InjectRepository)(image_entity_1.Images)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
         typeorm_2.Repository])
 ], RestaurantsService);
 exports.RestaurantsService = RestaurantsService;
