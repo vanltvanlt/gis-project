@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Param, Put, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Put, Delete, Query } from '@nestjs/common';
 import { RestaurantsService } from './restaurants.service';
 import { Restaurant } from '../entities/restaurants.entity';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ResponseDto } from '../dto/response.dto';
 
 @ApiTags('Restaurants')
 @Controller('restaurants')
@@ -15,11 +16,28 @@ export class RestaurantsController {
     return this.restaurantsService.findAll();
   }
 
-  @Get('/search/:keyword')
+  @Get('/search')
   @ApiOperation({ summary: 'Search restaurants by name or food group' })
   @ApiResponse({ status: 200, description: 'List of restaurants.' })
-  search(@Param('keyword') keyword: string): Promise<Restaurant[]> {
-    return this.restaurantsService.searchRestaurants(keyword);
+  async search(
+    @Query('keyword') keyword: string,
+    @Query('group_id') groupId?: string, // vì query string là string
+  ): Promise<any> {
+    try {
+      const parsedGroupId = groupId ? parseInt(groupId, 10) : undefined;
+      const data = await this.restaurantsService.searchRestaurants(keyword, parsedGroupId);
+      return ResponseDto.success(data, 'Search results');
+    } catch (error) {
+      return ResponseDto.success([], 'failed');
+    }
+    
+  }
+
+  @Get('/food-group')
+  @ApiOperation({ summary: 'Get food group' })
+  @ApiResponse({ status: 200, description: 'Get food group.' })
+  async getAllFoodGroup(): Promise<{ result: number; message: string; data: any }> {
+    return await this.restaurantsService.getAllFoodGroups();
   }
 
 

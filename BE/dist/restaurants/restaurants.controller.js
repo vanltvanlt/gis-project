@@ -16,6 +16,7 @@ exports.RestaurantsController = void 0;
 const common_1 = require("@nestjs/common");
 const restaurants_service_1 = require("./restaurants.service");
 const swagger_1 = require("@nestjs/swagger");
+const response_dto_1 = require("../dto/response.dto");
 let RestaurantsController = class RestaurantsController {
     constructor(restaurantsService) {
         this.restaurantsService = restaurantsService;
@@ -23,20 +24,33 @@ let RestaurantsController = class RestaurantsController {
     findAll() {
         return this.restaurantsService.findAll();
     }
-    search(keyword) {
-        return this.restaurantsService.searchRestaurants(keyword);
+    async search(keyword, groupId) {
+        try {
+            const parsedGroupId = groupId ? parseInt(groupId, 10) : undefined;
+            const data = await this.restaurantsService.searchRestaurants(keyword, parsedGroupId);
+            return response_dto_1.ResponseDto.success(data, 'Search results');
+        }
+        catch (error) {
+            return response_dto_1.ResponseDto.success([], 'failed');
+        }
     }
-    findOne(id) {
-        return this.restaurantsService.findOne(Number(id));
+    async getAllFoodGroup() {
+        return await this.restaurantsService.getAllFoodGroups();
     }
-    create(data) {
-        return this.restaurantsService.create(data);
-    }
-    update(id, data) {
-        return this.restaurantsService.update(Number(id), data);
-    }
-    remove(id) {
-        return this.restaurantsService.remove(Number(id));
+    async findOne(id) {
+        const restaurant = await this.restaurantsService.findOne(Number(id));
+        if (!restaurant) {
+            return {
+                result: 1,
+                message: `Restaurant with id ${id} not found`,
+                data: null,
+            };
+        }
+        return {
+            result: 0,
+            message: 'Get restaurant detail successfully',
+            data: restaurant,
+        };
     }
 };
 __decorate([
@@ -48,14 +62,23 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], RestaurantsController.prototype, "findAll", null);
 __decorate([
-    (0, common_1.Get)('/search/:keyword'),
+    (0, common_1.Get)('/search'),
     (0, swagger_1.ApiOperation)({ summary: 'Search restaurants by name or food group' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'List of restaurants.' }),
-    __param(0, (0, common_1.Param)('keyword')),
+    __param(0, (0, common_1.Query)('keyword')),
+    __param(1, (0, common_1.Query)('group_id')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, String]),
     __metadata("design:returntype", Promise)
 ], RestaurantsController.prototype, "search", null);
+__decorate([
+    (0, common_1.Get)('/food-group'),
+    (0, swagger_1.ApiOperation)({ summary: 'Get food group' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Get food group.' }),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], RestaurantsController.prototype, "getAllFoodGroup", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, swagger_1.ApiOperation)({ summary: 'Get restaurant by id' }),
@@ -65,34 +88,6 @@ __decorate([
     __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", Promise)
 ], RestaurantsController.prototype, "findOne", null);
-__decorate([
-    (0, common_1.Post)(),
-    (0, swagger_1.ApiOperation)({ summary: 'Create a restaurant' }),
-    (0, swagger_1.ApiResponse)({ status: 201, description: 'Restaurant created.' }),
-    __param(0, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", Promise)
-], RestaurantsController.prototype, "create", null);
-__decorate([
-    (0, common_1.Put)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Update a restaurant' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Restaurant updated.' }),
-    __param(0, (0, common_1.Param)('id')),
-    __param(1, (0, common_1.Body)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number, Object]),
-    __metadata("design:returntype", Promise)
-], RestaurantsController.prototype, "update", null);
-__decorate([
-    (0, common_1.Delete)(':id'),
-    (0, swagger_1.ApiOperation)({ summary: 'Delete a restaurant' }),
-    (0, swagger_1.ApiResponse)({ status: 200, description: 'Restaurant deleted.' }),
-    __param(0, (0, common_1.Param)('id')),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Number]),
-    __metadata("design:returntype", Promise)
-], RestaurantsController.prototype, "remove", null);
 RestaurantsController = __decorate([
     (0, swagger_1.ApiTags)('Restaurants'),
     (0, common_1.Controller)('restaurants'),
