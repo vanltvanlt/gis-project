@@ -90,7 +90,7 @@ export class RestaurantsService {
     const now = new Date();
     const review = this.reviewRepo.create({
       ...dto,
-      user_id: user.id,
+      user_id: user.user_id,
       user_name: user.user_name,
       review_time: now.toISOString(),
     });
