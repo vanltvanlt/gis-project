@@ -27,7 +27,8 @@ DatabaseModule = __decorate([
                         password: configService.get('DB_FOODMAP_PASS'),
                         database: configService.get('DB_FOODMAP_NAME'),
                         autoLoadEntities: true,
-                        synchronize: true,
+                        // synchronize: true,
+                        logging: true,
                     });
                 },
                 inject: [config_1.ConfigService],

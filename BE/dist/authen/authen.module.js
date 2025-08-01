@@ -28,6 +28,7 @@ AuthenModule = __decorate([
         ],
         controllers: [authen_controller_1.AuthenController],
         providers: [authen_service_1.AuthenService, jwt_strategy_1.JwtStrategy, redis_service_1.RedisService],
+        exports: [authen_service_1.AuthenService, jwt_1.JwtModule, redis_service_1.RedisService],
     })
 ], AuthenModule);
 exports.AuthenModule = AuthenModule;

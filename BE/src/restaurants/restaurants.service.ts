@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, Repository } from 'typeorm';
+import { Brackets, IsNull, Not, Repository } from 'typeorm';
 import { Restaurant } from '../entities/restaurants.entity';
 import { FoodGroup } from '../entities/food-group.entity';
+import { Images } from '../entities/image.entity';
+import { Reviews } from '../entities/reviews.entity';
+import { CreateReviewDto } from '../dto/create-review.dto';
 
 @Injectable()
 export class RestaurantsService {
@@ -12,6 +15,12 @@ export class RestaurantsService {
 
      @InjectRepository(FoodGroup)
     private readonly foodGroupRepo: Repository<FoodGroup>,
+
+    @InjectRepository(Images)
+    private readonly galleryRepo: Repository<Images>,
+
+    @InjectRepository(Reviews)
+    private readonly reviewRepo: Repository<Reviews>,
   ) {}
 
   async findAll(): Promise<Restaurant[]> {
@@ -41,7 +50,9 @@ export class RestaurantsService {
       .where(new Brackets(qb => {
         qb.where('restaurant.name ILIKE :keyword', { keyword: `%${keyword}%` })
           .orWhere('foodGroup.groupName ILIKE :keyword', { keyword: `%${keyword}%` });
-      }));
+      }))
+      .andWhere('restaurant.latitude IS NOT NULL')
+      .andWhere('restaurant.longitude IS NOT NULL');
 
       if (groupId) {
         query.andWhere('foodGroup.id = :groupId', { groupId });
@@ -57,5 +68,34 @@ export class RestaurantsService {
     });
   }
 
+  async getGalleryByRestaurantId(restaurantId: number): Promise<Images[]> {
+    return this.galleryRepo.find({
+      where: { restaurants_id: restaurantId },
+      order: { image_id: 'ASC' }, // Sắp xếp theo image_id tăng dần
+    });
+  }
+
+
+  async getReviewsByRestaurantId(restaurantId: number): Promise<Reviews[]> {
+    return this.reviewRepo.find({
+      where: { restaurant_id: restaurantId,
+                comment: Not(IsNull()),
+       },
+      order: { review_time: 'DESC',  }, // Sắp xếp theo image_id tăng dần
+      take: 10, // Giới hạn số lượng review trả về
+    });
+  }
+
+   async createReview(dto: CreateReviewDto, user: any) {
+    const now = new Date();
+    const review = this.reviewRepo.create({
+      ...dto,
+      user_id: user.id,
+      user_name: user.user_name,
+      review_time: now.toISOString(),
+    });
+
+    return await this.reviewRepo.save(review);
+  }
   
 }

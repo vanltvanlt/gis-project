@@ -68,6 +68,7 @@ let AuthenService = class AuthenService {
         };
     }
     async login(user_name, password, browser_id) {
+        var _a;
         const user = await this.userRepo.findOneBy({ user_name });
         if (!user)
             throw new common_1.UnauthorizedException('User not found');
@@ -90,7 +91,10 @@ let AuthenService = class AuthenService {
         if (redisResult !== 'OK') {
             throw new Error('Failed to store token in Redis');
         }
-        const token = this.jwtService.sign({ jti: tokenKey }, { expiresIn: '5h' });
+        const token = this.jwtService.sign({ jti: tokenKey }, {
+            secret: (_a = process.env.JWT_SECRET) !== null && _a !== void 0 ? _a : 'your-secret-key',
+            expiresIn: '5h',
+        });
         await this.userRepo.update(user.id, { last_login: new Date() });
         return {
             result: 0,

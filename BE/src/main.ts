@@ -9,6 +9,16 @@ async function bootstrap() {
     .setTitle('Foodmap API')
     .setDescription('API for restaurants')
     .setVersion('1.0')
+     .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        name: 'Authorization',
+        in: 'header',
+      },
+      'access-token', // 👈 tên này sẽ dùng ở @ApiBearerAuth('access-token')
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

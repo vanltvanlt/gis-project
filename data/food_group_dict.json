@@ -1,0 +1,36 @@
+[
+  { "keyword": "bún", "group_name": "món nước", "id": 1 },
+  { "keyword": "bún bò", "group_name": "món nước", "id": 1 },
+  { "keyword": "phở", "group_name": "món nước", "id": 1 },
+  { "keyword": "mì", "group_name": "món nước", "id": 1 },
+  { "keyword": "mì quảng", "group_name": "món nước", "id": 1 },
+  { "keyword": "nui", "group_name": "món nước", "id": 1 },
+  { "keyword": "hủ tiếu", "group_name": "món nước", "id": 1 },
+  { "keyword": "bánh canh", "group_name": "món nước", "id": 1 },
+
+  { "keyword": "cơm", "group_name": "món cơm/cháo", "id": 2 },
+  { "keyword": "cơm tấm", "group_name": "món cơm/cháo", "id": 2 },
+  { "keyword": "cơm sườn", "group_name": "món cơm/cháo", "id": 2 },
+  { "keyword": "cháo", "group_name": "món cơm/cháo", "id": 2 },
+  { "keyword": "cháo lòng", "group_name": "món cơm/cháo", "id": 2 },
+  { "keyword": "cháo gà", "group_name": "món cơm/cháo", "id": 2 },
+
+  { "keyword": "trái cây", "group_name": "ăn vặt", "id": 3 },
+  { "keyword": "snack", "group_name": "ăn vặt", "id": 3 },
+  { "keyword": "ăn vặt", "group_name": "ăn vặt", "id": 3 },
+
+  { "keyword": "lẩu", "group_name": "lẩu", "id": 4 },
+  { "keyword": "lẩu thái", "group_name": "lẩu", "id": 4 },
+  { "keyword": "lẩu cá", "group_name": "lẩu", "id": 4 },
+  { "keyword": "lẩu bò", "group_name": "lẩu", "id": 4 },
+  { "keyword": "lẩu dê", "group_name": "lẩu", "id": 4 },
+
+  { "keyword": "nướng", "group_name": "chiên/nướng", "id": 5 },
+  { "keyword": "rán", "group_name": "chiên/nướng", "id": 5 },
+  { "keyword": "chiên", "group_name": "chiên/nướng", "id": 5 },
+  { "keyword": "gà rán", "group_name": "chiên/nướng", "id": 5 },
+  { "keyword": "gà chiên", "group_name": "chiên/nướng", "id": 5 },
+  { "keyword": "kfc", "group_name": "chiên/nướng", "id": 5 },
+  { "keyword": "lotteria", "group_name": "chiên/nướng", "id": 5 },
+  { "keyword": "texas chicken", "group_name": "chiên/nướng", "id": 5 }
+]

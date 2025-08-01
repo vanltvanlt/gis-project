@@ -62,7 +62,10 @@ async login(user_name: string, password: string, browser_id: string) {
 
   const token = this.jwtService.sign(
     { jti: tokenKey },
-    { expiresIn: '5h' },
+     {
+    secret: process.env.JWT_SECRET ?? 'your-secret-key',
+    expiresIn: '5h',
+  },
   );
 
   await this.userRepo.update(user.id, { last_login: new Date() });
