@@ -82,7 +82,7 @@ let RestaurantsService = class RestaurantsService {
     }
     async createReview(dto, user) {
         const now = new Date();
-        const review = this.reviewRepo.create(Object.assign(Object.assign({}, dto), { user_id: user.id, user_name: user.user_name, review_time: now.toISOString() }));
+        const review = this.reviewRepo.create(Object.assign(Object.assign({}, dto), { user_id: user.user_id, user_name: user.user_name, review_time: now.toISOString() }));
         return await this.reviewRepo.save(review);
     }
 };
