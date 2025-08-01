@@ -19,12 +19,13 @@ const typeorm_2 = require("typeorm");
 const restaurants_entity_1 = require("../entities/restaurants.entity");
 const food_group_entity_1 = require("../entities/food-group.entity");
 const image_entity_1 = require("../entities/image.entity");
-const { take } = require("rxjs");
+const reviews_entity_1 = require("../entities/reviews.entity");
 let RestaurantsService = class RestaurantsService {
-    constructor(restaurantRepo, foodGroupRepo, galleryRepo) {
+    constructor(restaurantRepo, foodGroupRepo, galleryRepo, reviewRepo) {
         this.restaurantRepo = restaurantRepo;
         this.foodGroupRepo = foodGroupRepo;
         this.galleryRepo = galleryRepo;
+        this.reviewRepo = reviewRepo;
     }
     async findAll() {
         return this.restaurantRepo.find({ relations: ['group'] });
@@ -49,7 +50,7 @@ let RestaurantsService = class RestaurantsService {
             .leftJoinAndSelect('restaurant.group', 'foodGroup')
             .where(new typeorm_2.Brackets(qb => {
             qb.where('restaurant.name ILIKE :keyword', { keyword: `%${keyword}%` })
-                //.orWhere('foodGroup.groupName ILIKE :keyword', { keyword: `%${keyword}%` });
+                .orWhere('foodGroup.groupName ILIKE :keyword', { keyword: `%${keyword}%` });
         }))
             .andWhere('restaurant.latitude IS NOT NULL')
             .andWhere('restaurant.longitude IS NOT NULL');
@@ -68,8 +69,21 @@ let RestaurantsService = class RestaurantsService {
         return this.galleryRepo.find({
             where: { restaurants_id: restaurantId },
             order: { image_id: 'ASC' }, // Sắp xếp theo image_id tăng dần
-            take: 10, // Giới hạn số lượng hình ảnh trả về
         });
+    }
+    async getReviewsByRestaurantId(restaurantId) {
+        return this.reviewRepo.find({
+            where: { restaurant_id: restaurantId,
+                comment: (0, typeorm_2.Not)((0, typeorm_2.IsNull)()),
+            },
+            order: { review_time: 'DESC', },
+            take: 10, // Giới hạn số lượng review trả về
+        });
+    }
+    async createReview(dto, user) {
+        const now = new Date();
+        const review = this.reviewRepo.create(Object.assign(Object.assign({}, dto), { user_id: user.id, user_name: user.user_name, review_time: now.toISOString() }));
+        return await this.reviewRepo.save(review);
     }
 };
 RestaurantsService = __decorate([
@@ -77,7 +91,9 @@ RestaurantsService = __decorate([
     __param(0, (0, typeorm_1.InjectRepository)(restaurants_entity_1.Restaurant)),
     __param(1, (0, typeorm_1.InjectRepository)(food_group_entity_1.FoodGroup)),
     __param(2, (0, typeorm_1.InjectRepository)(image_entity_1.Images)),
+    __param(3, (0, typeorm_1.InjectRepository)(reviews_entity_1.Reviews)),
     __metadata("design:paramtypes", [typeorm_2.Repository,
+        typeorm_2.Repository,
         typeorm_2.Repository,
         typeorm_2.Repository])
 ], RestaurantsService);

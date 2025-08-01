@@ -14,11 +14,13 @@ const restaurants_service_1 = require("./restaurants.service");
 const restaurants_controller_1 = require("./restaurants.controller");
 const food_group_entity_1 = require("../entities/food-group.entity");
 const image_entity_1 = require("../entities/image.entity");
+const authen_module_1 = require("../authen/authen.module");
+const reviews_entity_1 = require("../entities/reviews.entity");
 let RestaurantsModule = class RestaurantsModule {
 };
 RestaurantsModule = __decorate([
     (0, common_1.Module)({
-        imports: [typeorm_1.TypeOrmModule.forFeature([restaurants_entity_1.Restaurant, food_group_entity_1.FoodGroup, image_entity_1.Images])],
+        imports: [typeorm_1.TypeOrmModule.forFeature([restaurants_entity_1.Restaurant, food_group_entity_1.FoodGroup, image_entity_1.Images, reviews_entity_1.Reviews]), authen_module_1.AuthenModule],
         providers: [restaurants_service_1.RestaurantsService],
         controllers: [restaurants_controller_1.RestaurantsController],
         exports: [typeorm_1.TypeOrmModule],
